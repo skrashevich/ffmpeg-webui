@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"embed"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,23 +18,26 @@ import (
 	"time"
 )
 
+//go:embed www
+var uiFS embed.FS
+
 var (
-	jobs     = make(map[string]*Job)
-	jobsLock sync.RWMutex
+	jobs      = make(map[string]*Job)
+	jobsLock  sync.RWMutex
 	uploadDir = "./uploads"
 	outputDir = "./outputs"
 )
 
 type Job struct {
-	ID        string  `json:"id"`
-	Status    string  `json:"status"`
-	Progress  float64 `json:"progress"`
-	Command   string  `json:"command"`
-	Output    string  `json:"output"`
-	Error     string  `json:"error"`
-	InputFile string  `json:"input_file"`
-	OutputFile string `json:"output_file"`
-	Duration  float64 `json:"duration"`
+	ID         string  `json:"id"`
+	Status     string  `json:"status"`
+	Progress   float64 `json:"progress"`
+	Command    string  `json:"command"`
+	Output     string  `json:"output"`
+	Error      string  `json:"error"`
+	InputFile  string  `json:"input_file"`
+	OutputFile string  `json:"output_file"`
+	Duration   float64 `json:"duration"`
 }
 
 func main() {
@@ -53,8 +57,27 @@ func main() {
 }
 
 func serveUI(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	w.Write([]byte(htmlUI))
+	path := r.URL.Path
+	if path == "/" {
+		path = "/index.html"
+	}
+
+	content, err := uiFS.ReadFile("www" + path)
+	if err != nil {
+		http.Error(w, "Not found", 404)
+		return
+	}
+
+	contentType := "text/html"
+	switch {
+	case strings.HasSuffix(path, ".css"):
+		contentType = "text/css"
+	case strings.HasSuffix(path, ".js"):
+		contentType = "application/javascript"
+	}
+
+	w.Header().Set("Content-Type", contentType)
+	w.Write(content)
 }
 
 func handleUpload(w http.ResponseWriter, r *http.Request) {
@@ -137,15 +160,15 @@ func buildFFmpegArgs(input, output, preset, custom string) []string {
 	}
 
 	presets := map[string][]string{
-		"aac-eld": {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_eld", "-b:a", "64k", "-y", output},
-		"aac-eld-sbr": {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_eld", "-eld_sbr", "1", "-b:a", "48k", "-y", output},
-		"aac-he": {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_he", "-b:a", "64k", "-y", output},
-		"aac-hev2": {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_he_v2", "-b:a", "32k", "-y", output},
-		"mp3": {"-i", input, "-c:a", "libmp3lame", "-q:a", "2", "-y", output},
-		"opus": {"-i", input, "-c:a", "libopus", "-b:a", "128k", "-y", output},
-		"h264": {"-i", input, "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-c:a", "aac", "-y", output},
-		"h265": {"-i", input, "-c:v", "libx265", "-preset", "medium", "-crf", "28", "-c:a", "aac", "-y", output},
-		"vp9": {"-i", input, "-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0", "-c:a", "libopus", "-y", output},
+		"aac-eld":       {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_eld", "-b:a", "64k", "-y", output},
+		"aac-eld-sbr":   {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_eld", "-eld_sbr", "1", "-b:a", "48k", "-y", output},
+		"aac-he":        {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_he", "-b:a", "64k", "-y", output},
+		"aac-hev2":      {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_he_v2", "-b:a", "32k", "-y", output},
+		"mp3":           {"-i", input, "-c:a", "libmp3lame", "-q:a", "2", "-y", output},
+		"opus":          {"-i", input, "-c:a", "libopus", "-b:a", "128k", "-y", output},
+		"h264":          {"-i", input, "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-c:a", "aac", "-y", output},
+		"h265":          {"-i", input, "-c:v", "libx265", "-preset", "medium", "-crf", "28", "-c:a", "aac", "-y", output},
+		"vp9":           {"-i", input, "-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0", "-c:a", "libopus", "-y", output},
 		"extract-audio": {"-i", input, "-vn", "-c:a", "copy", "-y", output},
 	}
 
@@ -157,17 +180,27 @@ func buildFFmpegArgs(input, output, preset, custom string) []string {
 
 func getOutputExt(preset, custom string) string {
 	if custom != "" {
-		if strings.Contains(custom, ".m4a") { return ".m4a" }
-		if strings.Contains(custom, ".mp3") { return ".mp3" }
-		if strings.Contains(custom, ".opus") { return ".opus" }
-		if strings.Contains(custom, ".webm") { return ".webm" }
+		if strings.Contains(custom, ".m4a") {
+			return ".m4a"
+		}
+		if strings.Contains(custom, ".mp3") {
+			return ".mp3"
+		}
+		if strings.Contains(custom, ".opus") {
+			return ".opus"
+		}
+		if strings.Contains(custom, ".webm") {
+			return ".webm"
+		}
 		return ".mp4"
 	}
 	exts := map[string]string{
 		"aac-eld": ".m4a", "aac-eld-sbr": ".m4a", "aac-he": ".m4a", "aac-hev2": ".m4a",
 		"mp3": ".mp3", "opus": ".opus", "vp9": ".webm", "extract-audio": ".m4a",
 	}
-	if ext, ok := exts[preset]; ok { return ext }
+	if ext, ok := exts[preset]; ok {
+		return ext
+	}
 	return ".mp4"
 }
 
