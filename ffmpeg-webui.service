@@ -1,0 +1,14 @@
+[Unit]
+Description=FFmpeg WebUI
+After=network.target
+
+[Service]
+Type=simple
+User=exedev
+WorkingDirectory=/home/exedev/ffmpeg-webui
+ExecStart=/home/exedev/ffmpeg-webui/ffmpeg-webui
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
