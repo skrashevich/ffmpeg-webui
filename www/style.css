@@ -16,6 +16,9 @@ h1 { text-align: center; margin-bottom: 2rem; font-size: 2.5rem; background: lin
 .preset.selected { border-color: #00d9ff; background: rgba(0,217,255,0.15); }
 .preset h3 { font-size: 0.95rem; margin-bottom: 0.3rem; }
 .preset p { font-size: 0.8rem; color: #888; }
+.preset-title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.preset-ext { font-size: 0.7rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid rgba(0,217,255,0.35); background: rgba(0,217,255,0.12); color: #00d9ff; text-transform: lowercase; }
+.preset-ext.custom { border-color: rgba(255,193,7,0.45); background: rgba(255,193,7,0.12); color: #ffc107; }
 .custom-args { display: none; margin-top: 1rem; }
 .custom-args.show { display: block; }
 .custom-args textarea { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 1rem; color: #fff; font-family: monospace; font-size: 0.9rem; resize: vertical; min-height: 80px; }
@@ -23,6 +26,14 @@ h1 { text-align: center; margin-bottom: 2rem; font-size: 2.5rem; background: lin
 .custom-args .hint { font-size: 0.8rem; color: #666; margin-top: 0.5rem; }
 input[type="text"] { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 0.8rem 1rem; color: #fff; font-size: 1rem; margin-bottom: 1rem; }
 input[type="text"]:focus { outline: none; border-color: #00d9ff; }
+.format-row { display: flex; align-items: center; gap: 0.6rem; margin: -0.4rem 0 1rem; flex-wrap: wrap; }
+.format-label { font-size: 0.85rem; color: #8fb0c8; text-transform: uppercase; letter-spacing: 0.04em; }
+.format-badge { background: rgba(0,0,0,0.4); border: 1px solid rgba(0,217,255,0.5); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.85rem; font-weight: 600; color: #00d9ff; }
+.format-badge.custom { border-color: rgba(255,193,7,0.6); color: #ffc107; }
+.format-hint { font-size: 0.8rem; color: #666; }
+.format-select { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 0.3rem 0.6rem; color: #fff; font-size: 0.85rem; }
+.format-select:focus { outline: none; border-color: #00d9ff; }
+.format-select.hidden { display: none; }
 .btn { background: linear-gradient(90deg, #00d9ff, #00ff88); border: none; border-radius: 10px; padding: 1rem 2rem; font-size: 1.1rem; font-weight: 600; color: #1a1a2e; cursor: pointer; width: 100%; transition: transform 0.2s, box-shadow 0.2s; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,217,255,0.3); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }

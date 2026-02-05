@@ -1,5 +1,6 @@
 let uploadedFile = null;
 let selectedPreset = null;
+let presetsById = {};
 
 const uploadZone = document.getElementById('uploadZone');
 const fileInput = document.getElementById('fileInput');
@@ -15,6 +16,9 @@ const result = document.getElementById('result');
 const logs = document.getElementById('logs');
 const cmdPreview = document.getElementById('cmdPreview');
 const outputName = document.getElementById('outputName');
+const outputFormat = document.getElementById('outputFormat');
+const outputFormatHint = document.getElementById('outputFormatHint');
+const outputFormatSelect = document.getElementById('outputFormatSelect');
 
 uploadZone.onclick = () => fileInput.click();
 uploadZone.ondragover = e => { e.preventDefault(); uploadZone.classList.add('dragover'); };
@@ -43,9 +47,12 @@ async function handleFile(file) {
 
 fetch('/api/presets').then(r => r.json()).then(presets => {
     presets.forEach(p => {
+        presetsById[p.id] = p;
         const div = document.createElement('div');
         div.className = 'preset';
-        div.innerHTML = '<h3>' + p.name + '</h3><p>' + p.desc + '</p>';
+        const extLabel = p.ext ? p.ext : 'custom';
+        const extClass = p.ext ? '' : ' custom';
+        div.innerHTML = '<div class="preset-title"><h3>' + p.name + '</h3><span class="preset-ext' + extClass + '">' + extLabel + '</span></div><p>' + p.desc + '</p>';
         div.onclick = () => selectPreset(p.id, div);
         presetsDiv.appendChild(div);
     });
@@ -56,6 +63,8 @@ function selectPreset(id, el) {
     el.classList.add('selected');
     selectedPreset = id;
     customArgs.classList.toggle('show', id === 'custom');
+    updateFormatSelectState();
+    updateOutputFormat();
     updateConvertBtn();
 }
 
@@ -63,13 +72,68 @@ function updateConvertBtn() {
     convertBtn.disabled = !uploadedFile || !selectedPreset;
 }
 
+function updateFormatSelectState() {
+    const isCustom = selectedPreset === 'custom';
+    outputFormatSelect.classList.toggle('hidden', !isCustom);
+    outputFormatSelect.disabled = !isCustom;
+}
+
+function getCustomExtInfo(cmd) {
+    const lower = (cmd || '').toLowerCase();
+    if (/(^|\s)-f\s+adts(\s|$)/.test(lower)) {
+        return { ext: '.adts', hint: 'from -f adts' };
+    }
+    const exts = ['.m4a', '.mp3', '.adts', '.opus', '.flac', '.wav', '.ogg', '.gif', '.webm', '.mp4'];
+    for (const ext of exts) {
+        if (lower.includes(ext)) {
+            return { ext, hint: 'from custom args' };
+        }
+    }
+    return { ext: '.mp4', hint: 'default unless another extension is set in args' };
+}
+
+function updateOutputFormat() {
+    if (!selectedPreset) {
+        outputFormat.textContent = '—';
+        outputFormatHint.textContent = '';
+        outputFormat.classList.remove('custom');
+        return;
+    }
+    if (selectedPreset === 'custom') {
+        const explicitExt = outputFormatSelect.value;
+        if (explicitExt) {
+            outputFormat.textContent = explicitExt;
+            outputFormatHint.textContent = 'selected format';
+        } else {
+            const info = getCustomExtInfo(customCmd.value);
+            outputFormat.textContent = info.ext;
+            outputFormatHint.textContent = info.hint;
+        }
+        outputFormat.classList.add('custom');
+        return;
+    }
+    const preset = presetsById[selectedPreset];
+    outputFormat.textContent = preset && preset.ext ? preset.ext : '.mp4';
+    outputFormatHint.textContent = 'from preset';
+    outputFormat.classList.remove('custom');
+}
+
+customCmd.addEventListener('input', () => {
+    if (selectedPreset === 'custom') updateOutputFormat();
+});
+
+outputFormatSelect.addEventListener('change', () => {
+    if (selectedPreset === 'custom') updateOutputFormat();
+});
+
 convertBtn.onclick = async () => {
     if (!uploadedFile || !selectedPreset) return;
     const body = {
         input_file: uploadedFile,
         output_name: outputName.value || 'output',
         preset: selectedPreset,
-        custom_args: selectedPreset === 'custom' ? customCmd.value : ''
+        custom_args: selectedPreset === 'custom' ? customCmd.value : '',
+        output_ext: selectedPreset === 'custom' ? outputFormatSelect.value : ''
     };
     convertBtn.disabled = true;
     progressContainer.classList.add('show');

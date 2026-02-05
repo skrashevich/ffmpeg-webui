@@ -24,6 +24,24 @@
 <div class="card">
 <h2>⚙️ Output Settings</h2>
 <input type="text" id="outputName" placeholder="Output filename (without extension)">
+<div class="format-row">
+<span class="format-label">Output format</span>
+<span class="format-badge" id="outputFormat">—</span>
+<span class="format-hint" id="outputFormatHint"></span>
+<select class="format-select hidden" id="outputFormatSelect">
+<option value="">Auto (from args)</option>
+<option value=".mp4">.mp4</option>
+<option value=".m4a">.m4a</option>
+<option value=".mp3">.mp3</option>
+<option value=".adts">.adts (ADTS)</option>
+<option value=".opus">.opus</option>
+<option value=".flac">.flac</option>
+<option value=".wav">.wav</option>
+<option value=".ogg">.ogg</option>
+<option value=".webm">.webm</option>
+<option value=".gif">.gif</option>
+</select>
+</div>
 <h2 style="margin-bottom:1rem">🎯 Preset</h2>
 <div class="presets" id="presets"></div>
 <div class="custom-args" id="customArgs">
