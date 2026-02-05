@@ -162,7 +162,6 @@ func buildFFmpegArgs(input, output, preset, custom string) []string {
 
 	presets := map[string][]string{
 		"aac-eld":       {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_eld", "-b:a", "64k", "-y", output},
-		"aac-eld-adts":  {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_eld", "-b:a", "64k", "-y", output},
 		"aac-eld-sbr":   {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_eld", "-eld_sbr", "1", "-b:a", "48k", "-y", output},
 		"aac-he":        {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_he", "-b:a", "64k", "-y", output},
 		"aac-hev2":      {"-i", input, "-c:a", "libfdk_aac", "-profile:a", "aac_he_v2", "-b:a", "32k", "-y", output},
@@ -340,7 +339,6 @@ func handleJobStatus(w http.ResponseWriter, r *http.Request) {
 func handlePresets(w http.ResponseWriter, r *http.Request) {
 	presets := []map[string]string{
 		{"id": "aac-eld", "name": "AAC-ELD (Low Delay)", "desc": "FaceTime quality, 64kbps", "ext": ".m4a"},
-		{"id": "aac-eld-adts", "name": "AAC-ELD (Low Delay) ADTS", "desc": "FaceTime quality, 64kbps", "ext": ".adts"},
 		{"id": "aac-eld-sbr", "name": "AAC-ELD + SBR", "desc": "Ultra low bitrate, 48kbps", "ext": ".m4a"},
 		{"id": "aac-he", "name": "AAC-HE v1", "desc": "High efficiency, 64kbps", "ext": ".m4a"},
 		{"id": "aac-hev2", "name": "AAC-HE v2", "desc": "Stereo optimized, 32kbps", "ext": ".m4a"},
